@@ -1,0 +1,18 @@
+# Settings and sign-in state
+.env
+.env.*
+research/.linkedin_state/
+
+# What the readers write: posts, state, logs, pages, lists
+research/job-lists/linkedin-posts/*.jsonl
+research/job-lists/linkedin-posts/reader_state.json
+research/job-lists/linkedin-posts/*.log
+research/job-lists/linkedin-posts/*.html
+research/job-lists/linkedin-posts/*.png
+research/job-lists/linkedin-posts/*.txt
+research/job-lists/*.xlsx
+lnposts-*.json
+
+__pycache__/
+node_modules/
+.DS_Store
