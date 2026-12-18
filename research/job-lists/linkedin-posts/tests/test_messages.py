@@ -122,6 +122,12 @@ class TheVisit(unittest.TestCase):
         self.assertEqual(b.went, [READER.SITE + '/messaging/'])
         self.assertEqual(a, {})
 
+    def test_a_word_that_is_no_option_keeps_the_reader_from_starting(self):
+        # Found in this change's own check: "--help" began the run of visits, since unknown words were passed over.
+        self.assertEqual(READER.unknown(['messages_reader.py', '--help']), ['--help'])
+        self.assertEqual(READER.unknown(['messages_reader.py', '--once', '--dry-run', '--site', 'http://127.0.0.1:1', '--settings', 'a.json']), [])
+        self.assertEqual(READER.unknown(['messages_reader.py', '--site']), ['--site'])
+
     def test_the_reader_makes_a_tab_of_its_own_and_never_takes_the_posts_readers(self):
         """Asked: "It opens a tab of its own there and never touches the posts reader's tab or other tabs"."""
         b = Browser(); b.install(self)

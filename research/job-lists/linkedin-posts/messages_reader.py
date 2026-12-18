@@ -225,7 +225,20 @@ def wait_for_turn(since):
         if TURNS.messages_may_start(now, since, TURNS.last_turn(), posts_last, busy, SEARCHES.visit_gap()): return
         time.sleep(1 if FAST else 5)
 
+def unknown(argv):
+    """The words on the command line that are no option of this reader: with one of them it does not start, so a
+    mistyped option never begins a run of visits."""
+    takes_value, alone = ('--settings', '--site'), ('--probe', '--once', '--dry-run')
+    bad, i = [], 1
+    while i < len(argv):
+        if argv[i] in takes_value and i + 1 < len(argv): i += 2
+        elif argv[i] in alone: i += 1
+        else: bad.append(argv[i]); i += 1
+    return bad
+
 def main():
+    bad = unknown(ARGV)
+    if bad: sys.exit(f'messages_reader.py: no such option: {" ".join(bad)}. Nothing was started.\n' + __doc__[__doc__.index('Usage:'):])
     accounts, most = settings()
     s = state()
     sessions = {}
