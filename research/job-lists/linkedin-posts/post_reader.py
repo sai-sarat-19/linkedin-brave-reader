@@ -27,7 +27,8 @@ search's recent posts every 15 minutes (core_minutes), which is the live stream;
 turn to a narrower search's recent posts (more_hours at best) and to another order that is due (top of the last
 24 hours, of the last week, top, of the last month). At most scrolls_a_day scrolls (2,000), 400 of them held
 back for the core searches. No visits from midnight to 6 in the morning; the first reads after 6 go back to the
-last post kept. It stops for good, and says why in post_reader.log, when LinkedIn shows a sign-in page, a
+last post kept. The messages reader (messages_reader.py) shares this window and takes one of these turns when its
+read is due (turns.py): a visit waits while it has asked for a turn, and the two never visit at once. It stops for good, and says why in post_reader.log, when LinkedIn shows a sign-in page, a
 security check or any warning: nothing on such a page is touched, and it must not be started again without
 the owner's word.
 
@@ -62,6 +63,7 @@ import linkedin_posts as LP
 sys.argv = ARGV
 sys.path.insert(0, HERE)
 import searches as SEARCHES
+import turns as TURNS
 
 OUT = os.path.join(HERE, 'auto.jsonl' if TABLE == 'research.linkedin_posts' else 'auto_selftest.jsonl')
 CLICK = 'in the "LinkedIn Posts" window choose View > Developer > "Allow JavaScript from Apple Events"'
@@ -560,14 +562,16 @@ def main():
             if words is None: time.sleep(30); continue
             try: win, tab = ensure_window(s, win, tab)
             except RuntimeError as e: log(str(e)); time.sleep(SEARCHES.visit_gap()); continue
+            TURNS.wait_for_posts_turn(SEARCHES.visit_gap)      # the messages reader (messages_reader.py) takes a turn when its read is due
             s['now'] = dict(words=words, order=order, since=time.strftime('%H:%M:%S'), deep=go_deep); save(s)
             began = time.time()
             if order != 'recent' or go_deep: s['fill'] = s.get('fill', 0) + 1
             try:
                 key = f'{words}|{order}'
-                n, new, scrolls, why = visit(win, tab, words, order, seen, most=(MAX_SCROLLS if go_deep else LATER_SCROLLS) if '--max-scrolls' not in ARGV else None,
-                                             catch_up=not go_deep, scroll=s['scrolls'] < SEARCHES.day_scrolls(), mode=SEARCHES.window_mode(),
-                                             enough=SEARCHES.first_posts() if go_deep else 0)
+                with TURNS.visit('posts'):                   # held for the whole visit: the two readers never have a page loading at once
+                    n, new, scrolls, why = visit(win, tab, words, order, seen, most=(MAX_SCROLLS if go_deep else LATER_SCROLLS) if '--max-scrolls' not in ARGV else None,
+                                                 catch_up=not go_deep, scroll=s['scrolls'] < SEARCHES.day_scrolls(), mode=SEARCHES.window_mode(),
+                                                 enough=SEARCHES.first_posts() if go_deep else 0)
                 if go_deep:
                     if why.startswith('in the background'): s['hidden_until'] = time.time() + 600       # the window is not showing: no deep read for 10 minutes
                     elif not why.startswith('not scrolled') and not why.startswith('no post'): s.setdefault('deep', {})[key] = True

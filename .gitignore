@@ -6,6 +6,10 @@ research/.linkedin_state/
 # What the readers write: posts, state, logs, pages, lists
 research/job-lists/linkedin-posts/*.jsonl
 research/job-lists/linkedin-posts/reader_state.json
+research/job-lists/linkedin-posts/messages_state.json*
+research/job-lists/linkedin-posts/messages_settings.json
+research/job-lists/linkedin-posts/turns.json*
+research/job-lists/linkedin-posts/turns.lock
 research/job-lists/linkedin-posts/*.log
 research/job-lists/linkedin-posts/*.html
 research/job-lists/linkedin-posts/*.png

@@ -10,5 +10,6 @@
  "window": "shown",
  "posts_first_read": 60,
  "scrolls_a_day": 300,
- "other_lists_every_nth_visit": 5
+ "other_lists_every_nth_visit": 5,
+ "minutes_between_message_reads": 30
 }

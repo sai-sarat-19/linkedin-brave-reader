@@ -1,0 +1,13 @@
+{
+ "accounts": [
+  {
+   "name": "main",
+   "brave_profile": "LinkedIn Posts",
+   "bridgelane_api": "http://127.0.0.1:4110",
+   "bridgelane_site": "http://127.0.0.1:4100",
+   "bridgelane_account": "you@example.com",
+   "password_file": "~/.config/linkedin-brave-reader/main.password"
+  }
+ ],
+ "threads_a_visit_at_most": 5
+}
